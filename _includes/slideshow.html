@@ -1,0 +1,31 @@
+{% comment %}
+  スライドショー部品(使い方)
+  ページの一番上に「---」を2行書き、写真を出したい場所に次の1行を書きます。
+    {% include slideshow.html %}                            … このページと同じフォルダの写真を表示
+    {% include slideshow.html folder="slideshow/201901" %}  … 指定したフォルダの写真を表示
+  写真(jpg / png / gif / webp)はファイル名の順に、4秒ごとに切り替わります。
+{% endcomment %}
+{% if include.folder %}{% assign dir = include.folder | prepend: "/" | append: "/" | replace: "//", "/" %}{% else %}{% assign dir = page.dir %}{% endif %}
+<div class="slideshow">
+{% assign files = site.static_files | sort: "path" %}{% for f in files %}{% assign head = f.path | slice: 0, dir.size %}{% assign rest = f.path | remove_first: dir %}{% if head == dir %}{% unless rest contains "/" %}{% assign ext = f.extname | downcase %}{% case ext %}{% when ".jpg", ".jpeg", ".png", ".gif", ".webp" %}
+  <img src="{{ f.path | relative_url }}" alt="">
+{% endcase %}{% endunless %}{% endif %}{% endfor %}
+</div>
+<style>
+  .slideshow { position: relative; max-width: 800px; aspect-ratio: 4 / 3; margin: 0 auto; background: #000; }
+  .slideshow img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 1s; }
+  .slideshow img.show { opacity: 1; }
+</style>
+<script>
+  document.querySelectorAll('.slideshow:not([data-on])').forEach(function (box) {
+    box.setAttribute('data-on', '1');
+    var imgs = box.querySelectorAll('img'), i = 0;
+    if (imgs.length === 0) return;
+    imgs[0].classList.add('show');
+    setInterval(function () {
+      imgs[i].classList.remove('show');
+      i = (i + 1) % imgs.length;
+      imgs[i].classList.add('show');
+    }, 4000);
+  });
+</script>
